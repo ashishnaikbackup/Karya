@@ -16,9 +16,12 @@ Never invent university rules, dates, statistics, reviews, testimonials or earni
 The owner's repository is PUBLIC: never ask for or store private information."""
 
 
+RULE = re.compile(r"\b(from now on|i prefer|always|never)\b", re.I)
+
+
 def decide(message, history="", memory=""):
     """The model's decision for one message. No side effects, so it can be tested."""
-    return llm.ask_json(SYSTEM, f"""{memory}
+    out = llm.ask_json(SYSTEM, f"""{memory}
 
 ## Conversation so far
 {history[-6000:]}
@@ -31,6 +34,10 @@ remember = durable non-private preferences or decisions; when the owner says "fr
 "never" or "I prefer", you MUST copy that rule into remember. backlog = concrete website tasks only.
 action = build only if the owner asks you to make an app, tool, game or page; guide only if asked to
 write a guide; research if they ask you to look up facts; otherwise none. request = what to make or look up.""")
+    # A small model often misses standing rules, so catch the obvious ones in code.
+    if RULE.search(message) and not out.get("remember"):
+        out["remember"] = [message.strip()[:300]]
+    return out
 
 
 def chat(message, history=""):

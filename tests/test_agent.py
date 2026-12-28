@@ -1,8 +1,9 @@
 import json
 import pathlib
 import unittest
+from unittest import mock
 
-from agent import evals, evolve, render, safety, store
+from agent import evals, evolve, llm, render, safety, skills, store
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -43,6 +44,11 @@ class Safety(unittest.TestCase):
 
     def test_recall(self):
         self.assertIsInstance(store.recall("nothing"), str)
+
+    def test_standing_rules_are_remembered(self):
+        with mock.patch.object(llm, "ask_json", return_value={"reply": "ok"}):
+            self.assertTrue(skills.decide("From now on keep replies short.")["remember"])
+            self.assertFalse(skills.decide("hello").get("remember"))
 
 
 class Guides(unittest.TestCase):
