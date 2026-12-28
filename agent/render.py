@@ -34,16 +34,17 @@ def validate(g):
     return problems
 
 
-def page(title, desc, body):
+def page(title, desc, body, up=""):
+    """up is the path from the page back to the site folder, so links work under any address."""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Karya Study Tools</title>
 <meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="/style.css"></head>
-<body><header><a href="/">Karya Study Tools</a> <a href="/guides/">Guides</a></header>
+<link rel="stylesheet" href="{up}style.css"></head>
+<body><header><a href="{up}index.html">Karya Study Tools</a> <a href="{up}guides/index.html">Guides</a></header>
 <main>{body}</main>
-<footer><a href="/privacy.html">Privacy</a></footer></body></html>
+<footer><a href="{up}privacy.html">Privacy</a></footer></body></html>
 """
 
 
@@ -56,11 +57,11 @@ def build():
         body = f"<h1>{e(g['title'])}</h1><p class='lead'>{e(g['summary'])}</p>"
         for s in g["sections"]:
             body += f"<h2>{e(s['heading'])}</h2>" + "".join(f"<p>{e(p)}</p>" for p in s["paragraphs"])
-        (out / f"{f.stem}.html").write_text(page(g["title"], g["summary"], body), encoding="utf-8")
-        items.append(f"<li><a href='/guides/{f.stem}.html'>{e(g['title'])}</a><br>{e(g['summary'])}</li>")
+        (out / f"{f.stem}.html").write_text(page(g["title"], g["summary"], body, "../"), encoding="utf-8")
+        items.append(f"<li><a href='{f.stem}.html'>{e(g['title'])}</a><br>{e(g['summary'])}</li>")
     (out / "index.html").write_text(
         page("Study guides", "Short, practical exam study guides.",
-             f"<h1>Study guides</h1><ul class='list'>{''.join(items)}</ul>"), encoding="utf-8")
+             f"<h1>Study guides</h1><ul class='list'>{''.join(items)}</ul>", "../"), encoding="utf-8")
 
 
 if __name__ == "__main__":

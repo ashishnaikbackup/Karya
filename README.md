@@ -7,7 +7,7 @@ An agent that lives in this repository and grows a free study-tools website. No 
 2. **Save it:** Settings > Secrets and variables > Actions > New repository secret. Name it `GEMINI_API_KEY`.
 3. **Allow pull requests:** Settings > Actions > General > Workflow permissions: choose "Read and write" and tick "Allow GitHub Actions to create and approve pull requests".
 4. **Say hello:** Issues > New issue, type `/help`, submit. The reply takes about a minute.
-5. **Publish the site:** sign in at https://dash.cloudflare.com > Workers & Pages > Create > import this repository. The settings come from `wrangler.jsonc`.
+5. **Site:** GitHub Pages serves it at https://ashishnaikbackup.github.io/Karya/. Keep the repo public. GitHub Pages does not allow sites run mainly as a business, so move to Cloudflare (`wrangler.jsonc` is ready) before adding ads or affiliate links.
 
 ## Using it
 | You write in an issue | It does |

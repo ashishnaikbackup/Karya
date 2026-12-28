@@ -27,6 +27,10 @@ class Guides(unittest.TestCase):
     def test_html_escaped(self):
         self.assertNotIn("<script>x", render.page("<script>x", "d", ""))
 
+    def test_no_root_absolute_links(self):
+        for f in (ROOT / "site").rglob("*.html"):
+            self.assertNotRegex(f.read_text(), r"""(href|src)=["']/""", f.name)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,13 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marks needed to pass | Karya Study Tools</title>
 <meta name="description" content="Find the end-semester score you need. Enter your own college&#x27;s pass rule.">
-<link rel="stylesheet" href="/style.css"></head>
-<body><header><a href="/">Karya Study Tools</a> <a href="/guides/">Guides</a></header>
+<link rel="stylesheet" href="style.css"></head>
+<body><header><a href="index.html">Karya Study Tools</a> <a href="guides/index.html">Guides</a></header>
 <main><h1>Marks needed to pass</h1><p class="lead">Find the end-semester score you need. Enter your own college's pass rule.</p>
 <form id="f"><label for="i">Internal marks you have</label><input id="i" type="number" step="any" min="0" value="" required ><label for="p">Total marks needed to pass</label><input id="p" type="number" step="any" min="0" value="40" required ><label for="m">End-semester paper out of</label><input id="m" type="number" step="any" min="0" value="100" required ><button>Calculate</button></form><output id="o"></output>
-<script src="/calc.js"></script><script>
+<script src="calc.js"></script><script>
 const v=id=>document.getElementById(id).value, n=id=>Number(v(id));
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const r=Calc.marksNeeded(n("i"),n("p"),n("m"));
 o.textContent=r.possible?`You need at least ${r.need} out of ${n("m")}.\nSome colleges also set a separate minimum for the paper, so check yours.`:`You would need ${r.need}, more than the paper carries. Check the numbers you entered.`;});
 </script></main>
-<footer><a href="/privacy.html">Privacy</a></footer></body></html>
+<footer><a href="privacy.html">Privacy</a></footer></body></html>

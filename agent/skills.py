@@ -33,6 +33,8 @@ remember = durable non-private preferences or decisions only. backlog = concrete
 
 def write_guide(topic=""):
     """Draft, review with a second pass, then open a pull request."""
+    if any(p["head"]["ref"].startswith("karya/guide-") for p in store.api("GET", "/pulls?state=open&per_page=50")):
+        return "A guide is already waiting for your review. Merge or close that pull request first."
     existing = [f.stem for f in (store.ROOT / "content" / "guides").glob("*.json")]
     ask = topic or "Pick the most useful unwritten topic from the backlog, or choose a better one."
     shape = '{"title": str, "summary": str, "sections": [{"heading": str, "paragraphs": [str]}]}'
