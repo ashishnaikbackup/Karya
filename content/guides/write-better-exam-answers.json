@@ -1,0 +1,35 @@
+{
+  "title": "Write exam answers that are easy to mark",
+  "summary": "Structure what you know so an examiner can find it quickly.",
+  "sections": [
+    {
+      "heading": "Read the verb",
+      "paragraphs": [
+        "Words such as define, explain, compare and derive ask for different things. A definition needs one or two exact sentences. A comparison needs points on both sides, which usually fit well in a two column table.",
+        "Check the marks before you start. A rough habit is one clear point for each mark, adjusted to how your college normally marks."
+      ]
+    },
+    {
+      "heading": "Use a visible structure",
+      "paragraphs": [
+        "Open with a direct answer or definition. Follow with a labelled diagram if the topic has one, then numbered points, then a short example or application. Underline the key terms sparingly.",
+        "For derivations and numericals, write the given values, the formula, each substitution and the final answer with its unit. Steps can earn credit even when the last number is wrong."
+      ]
+    },
+    {
+      "heading": "Manage the clock",
+      "paragraphs": [
+        "Divide the exam time by the total marks to get minutes per mark, keeping a few minutes to review. When a question overruns, leave space and move on.",
+        "Attempt every required question. A short, structured partial answer gives the examiner something to mark, while a blank page gives nothing."
+      ]
+    },
+    {
+      "heading": "A worked example",
+      "paragraphs": [
+        "Suppose a five mark question asks you to explain how a feedback control system works. Start with one sentence: it measures its output, compares it with the desired value and uses the difference to correct itself. That alone tells the examiner you understand the idea.",
+        "Next, draw a block diagram showing the input, comparator, controller, process and sensor. Label every arrow. Then describe the loop in four short points that follow the diagram in order, and finish with an everyday example such as a room heater with a thermostat.",
+        "The answer is short, but each part can be found at a glance. A single long paragraph with the same facts makes the reader hunt for them."
+      ]
+    }
+  ]
+}

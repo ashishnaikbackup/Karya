@@ -1,0 +1,23 @@
+name: Karya chat
+on:
+  issues: {types: [opened]}
+  issue_comment: {types: [created]}
+permissions: {contents: write, issues: write, pull-requests: write}
+concurrency: {group: "chat-${{ github.event.issue.number }}"}
+jobs:
+  reply:
+    # Only the repository owner can make the agent act.
+    if: github.event.sender.login == github.repository_owner && !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          git config user.name "karya-bot"
+          git config user.email "karya-bot@users.noreply.github.com"
+      - run: python -m agent.main chat
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,0 +1,97 @@
+"""Entry point: python -m agent.main chat|daily|learn"""
+import datetime
+import json
+import os
+import sys
+
+from . import llm, skills, store
+from .safety import scrub
+
+HELP = """**Commands**
+- `/guide <topic>` write a guide and open a pull request
+- `/upgrade <what>` change my own code, as a pull request
+- `/status` what I have been doing
+- anything else: just talk to me"""
+
+
+def event():
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+        return json.load(f)
+
+
+def handle(message, history=""):
+    cmd, _, arg = message.strip().partition(" ")
+    cmd = cmd.lower()
+    if cmd == "/help":
+        return HELP
+    if cmd == "/status":
+        return "**Recent work**\n" + (store.read("memory/journal.md", 2000) or "Nothing yet.")
+    if cmd == "/guide":
+        return skills.write_guide(arg)
+    if cmd == "/upgrade":
+        return skills.upgrade(arg or "Fix the most important weakness you can see.")
+    return skills.chat(message, history)
+
+
+def chat():
+    ev = event()
+    owner = ev["repository"]["owner"]["login"]
+    if ev["sender"]["login"] != owner:  # second lock; the workflow checks this too
+        return
+    issue = ev["issue"]
+    history = ""
+    if "comment" in ev:
+        message = ev["comment"]["body"]
+        comments = store.api("GET", f"/issues/{issue['number']}/comments?per_page=100")
+        history = f"{issue['title']}\n{issue.get('body') or ''}\n" + "\n".join(
+            f"{c['user']['login']}: {c['body']}" for c in comments[:-1]
+            if c["user"]["login"] in (owner, "github-actions[bot]"))
+    else:
+        message = issue.get("body") or issue["title"]
+    try:
+        reply = handle(message or "", history)
+    except llm.LLMError as err:
+        reply = f"I couldn't reach my model. {err}"
+    except Exception as err:  # tell the owner instead of failing silently
+        store.append("lessons.md", f"Crash: {type(err).__name__}: {err}")
+        reply = f"Something broke ({type(err).__name__}). I noted it; try `/upgrade fix the last crash`."
+    store.api("POST", f"/issues/{issue['number']}/comments", {"body": scrub(reply)})
+    store.commit_memory("memory: chat")
+
+
+def daily():
+    monday = datetime.date.today().weekday() == 0
+    try:
+        result = skills.write_guide() if datetime.date.today().weekday() in (0, 3) else None
+        if result is None:
+            out = llm.ask_json(skills.SYSTEM, store.context() +
+                               '\n\nDaily reflection. Return JSON {"lesson": str, "idea": str}: one thing '
+                               'to do better and one new, specific website task. Empty strings if none.')
+            if out.get("lesson"):
+                store.append("lessons.md", out["lesson"])
+            if out.get("idea"):
+                store.append("backlog.md", out["idea"])
+            result = "Reflected on recent work."
+    except llm.LLMError as err:
+        result = f"Daily run skipped: {err}"
+    store.append("journal.md", result)
+    store.commit_memory("memory: daily run")
+    if monday:
+        store.api("POST", "/issues", {
+            "title": f"Weekly report {store.today()}",
+            "body": scrub(store.read("memory/journal.md", 3000) + "\n\nReply here to steer next week.")})
+    print(result)
+
+
+def learn():
+    """Remember whether the owner merged or rejected a proposal."""
+    pr = event()["pull_request"]
+    if not pr["head"]["ref"].startswith("karya/"):
+        return
+    verdict = "merged" if pr.get("merged") else "REJECTED, avoid work like this"
+    store.append("lessons.md", f"Owner {verdict}: {pr['title']}")
+    store.commit_memory("memory: learn from review")
+
+
+if __name__ == "__main__":
+    {"chat": chat, "daily": daily, "learn": learn}[sys.argv[1]]()

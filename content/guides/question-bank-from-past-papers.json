@@ -1,0 +1,34 @@
+{
+  "title": "Turn past papers into a question bank",
+  "summary": "A one-sitting method to find what is worth revising first.",
+  "sections": [
+    {
+      "heading": "Collect and label",
+      "paragraphs": [
+        "Gather as many previous papers for your subject as you can, ideally four or more. Check each against the current syllabus, because questions from removed topics only waste your time.",
+        "Copy every question into one list. Next to each, write the module it belongs to, the marks it carried and the paper it came from. Typing it is tedious, but you will already be revising while you do it."
+      ]
+    },
+    {
+      "heading": "Group the repeats",
+      "paragraphs": [
+        "Questions are often reworded, so group by what is being asked, not by the exact sentence. Explaining a working principle, describing how a device operates and drawing its block diagram with explanation can all be one group.",
+        "For each group, count how many papers it appears in. A topic that shows up in three of four papers deserves attention before one that appeared once. Past frequency is a clue, not a promise, so do not drop whole modules."
+      ]
+    },
+    {
+      "heading": "Answer in order of value",
+      "paragraphs": [
+        "Sort by frequency, then by marks. Write short model answers for the top groups first, using your textbook or class notes as the source. Keep each answer to what you could realistically write in the exam.",
+        "Then close the book and write the answer again from memory. Mark what you missed in a different colour. Those coloured lines become your revision sheet for the morning of the exam."
+      ]
+    },
+    {
+      "heading": "Keep it useful all term",
+      "paragraphs": [
+        "After each class test or new lecture, add any fresh question to the right group and note the source. A bank that grows slowly costs a few minutes a week and saves a long night before the exam.",
+        "Share the typing with two or three classmates, one paper each, then check each other's answers against the textbook. Disagreements are useful because they show exactly which ideas are still unclear."
+      ]
+    }
+  ]
+}

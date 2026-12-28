@@ -1,0 +1,35 @@
+{
+  "title": "Revise a module in one evening",
+  "summary": "A four-hour plan built on recall instead of rereading.",
+  "sections": [
+    {
+      "heading": "Map it first",
+      "paragraphs": [
+        "Spend twenty minutes listing every heading in the module from the syllabus. Beside each, mark it as known, shaky or new. This stops you from spending an hour on the part you already understand because it feels comfortable.",
+        "If time is tight, start with shaky topics that carry marks. A topic you half know usually improves faster than one you have never seen."
+      ]
+    },
+    {
+      "heading": "Work in short blocks",
+      "paragraphs": [
+        "Study one topic for twenty five minutes, then shut everything and write down what you remember for five minutes. Compare it with your notes and fix the gaps. The effort of remembering is what makes it stick.",
+        "For numericals, solve one example with the solution covered. If you get stuck, read only the next line, cover it again and continue. Then redo the whole problem once without help."
+      ]
+    },
+    {
+      "heading": "Finish with one page",
+      "paragraphs": [
+        "In the last thirty minutes, compress the module onto a single page of formulae, diagrams, definitions and the mistakes you made tonight. Writing it forces you to choose what matters.",
+        "Stop early enough to sleep. Read the page once when you wake up, and try to reproduce the two hardest diagrams before looking."
+      ]
+    },
+    {
+      "heading": "A sample four-hour split",
+      "paragraphs": [
+        "Use twenty minutes for the map, then six blocks of thirty minutes: twenty five studying and five recalling. That covers six topics. Take a ten minute break after the third block, away from your phone. Keep the last thirty minutes for the one page summary.",
+        "If the module has more than six topics, merge the short ones and skim those you marked as known by answering one question on each. If you fall behind, cut a known topic, not your sleep or the recall step.",
+        "For example, in a circuits module you might give two blocks to numericals, three to theory with diagrams and one to earlier mistakes. Change the split to match how your paper usually divides the marks."
+      ]
+    }
+  ]
+}
