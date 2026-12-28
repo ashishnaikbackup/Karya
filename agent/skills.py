@@ -16,7 +16,7 @@ Never invent university rules, dates, statistics, reviews, testimonials or earni
 The owner's repository is PUBLIC: never ask for or store private information."""
 
 
-RULE = re.compile(r"\b(from now on|i prefer|always|never)\b", re.I)
+RULE = re.compile(r"\bfrom now on\b|\bi prefer\b|^\s*(?:please\s+)?(?:always|never)\b", re.I)
 
 
 def decide(message, history="", memory=""):

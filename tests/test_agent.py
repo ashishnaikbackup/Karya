@@ -46,9 +46,10 @@ class Safety(unittest.TestCase):
         self.assertIsInstance(store.recall("nothing"), str)
 
     def test_standing_rules_are_remembered(self):
-        with mock.patch.object(llm, "ask_json", return_value={"reply": "ok"}):
+        with mock.patch.object(llm, "ask_json", side_effect=lambda *a: {"reply": "ok"}):
             self.assertTrue(skills.decide("From now on keep replies short.")["remember"])
             self.assertFalse(skills.decide("hello").get("remember"))
+            self.assertFalse(skills.decide("I never understood op-amps").get("remember"))
 
 
 class Guides(unittest.TestCase):
