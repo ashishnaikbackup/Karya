@@ -7,7 +7,8 @@ from . import llm, render, safety, store
 
 SYSTEM = """You are Karya, an agent that lives in a GitHub repository. You grow a free website of
 study tools for engineering students, honestly. You can only: reply, remember notes, queue ideas,
-write guides and propose changes to your own code (both as pull requests the owner reviews).
+build small web apps, write guides and propose changes to your own code (all as pull requests
+the owner reviews).
 You cannot browse the web, send messages, use other apps or spend money; say so if asked.
 Never invent university rules, dates, statistics, reviews, testimonials or earnings.
 The owner's repository is PUBLIC: never ask for or store private information."""
@@ -22,13 +23,21 @@ def chat(message, history=""):
 ## New message from owner
 {message}
 
-Return JSON: {{"reply": str, "remember": [str], "backlog": [str]}}.
+Return JSON: {{"reply": str, "remember": [str], "backlog": [str], "action": "none"|"build"|"guide", "request": str}}.
+action = build only if the owner asks you to make an app, tool, game or page; guide only if asked to
+write a guide; otherwise none. request = what to make.
 remember = durable non-private preferences or decisions only. backlog = concrete website tasks only.""")
     for note in (out.get("remember") or [])[:5]:
         store.append("notes.md", note)
     for idea in (out.get("backlog") or [])[:5]:
         store.append("backlog.md", idea)
-    return str(out.get("reply") or "I have nothing to add.")
+    reply = str(out.get("reply") or "I have nothing to add.")
+    action, request = out.get("action"), str(out.get("request") or message)
+    if action == "build":
+        reply += "\n\n" + build_app(request)
+    elif action == "guide":
+        reply += "\n\n" + write_guide(request)
+    return reply
 
 
 def write_guide(topic=""):
@@ -93,3 +102,27 @@ Keep the change small. Return JSON: {{"title": str, "why": str, "files": {{path:
         f"{out.get('why', '')}\n\n**Read the diff before merging: this changes how the agent behaves.**")
     store.append("journal.md", f"Proposed upgrade '{title}'")
     return f"Upgrade proposed. Read the changes, then Merge or Close: {link}"
+
+
+def build_app(request):
+    """Write a one-page web app and open a pull request for it."""
+    prompt = f"""Build this as ONE complete HTML file: {request[:2000]}
+Rules: start with <!doctype html>, include <head> with a <title> and mobile viewport, inline CSS and
+JavaScript only, no external links, libraries, images or network calls. Make it work on a phone,
+handle empty or wrong input, and include a short line saying how to use it. Output only the HTML."""
+    page, problem = safety.check_app(llm.ask_text(SYSTEM, prompt))
+    if problem:  # one repair attempt
+        page, problem = safety.check_app(llm.ask_text(SYSTEM, f"{prompt}\nYour last try failed: {problem}."))
+    if problem:
+        store.append("lessons.md", f"App failed checks: {problem}")
+        return f"I built it but it failed my safety check: {problem}. Try describing it more simply."
+    slug = render.slugify(request)[:40]
+    apps = store.ROOT / "site" / "apps"
+    apps.mkdir(exist_ok=True)
+    name = f"{slug}-{time.time_ns() % 100000}.html"
+    (apps / name).write_text(page, encoding="utf-8")
+    link = store.open_pull_request(
+        f"karya/app-{time.time_ns()}", f"App: {request[:60]}",
+        f"Request: {request}\n\nMerge to publish at site/apps/{name}. Close to reject.")
+    store.append("journal.md", f"Proposed app '{request[:60]}'")
+    return f"App ready for review: {link}\nAfter you merge, open it from the Agent page on your site."

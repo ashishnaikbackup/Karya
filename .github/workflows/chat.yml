@@ -9,7 +9,7 @@ jobs:
     # Only the repository owner can make the agent act.
     if: github.event.sender.login == github.repository_owner && !github.event.issue.pull_request
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,7 +17,7 @@ jobs:
       - run: |
           git config user.name "karya-bot"
           git config user.email "karya-bot@users.noreply.github.com"
+      - uses: ./.github/actions/model
       - run: python -m agent.main chat
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}

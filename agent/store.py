@@ -29,7 +29,7 @@ def append(name, line):
 
 
 def context():
-    return "\n\n".join(f"## {n}\n{read('memory/' + n)}"
+    return "\n\n".join(f"## {n}\n{read('memory/' + n, 1500)}"
                        for n in ("playbook.md", "notes.md", "lessons.md", "backlog.md", "journal.md"))
 
 

@@ -1,0 +1,16 @@
+name: Start local model
+description: Install Ollama and load the open model (cached between runs)
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/karya-models
+        key: model-qwen3.5-4b-v1
+    - shell: bash
+      run: |
+        curl -fsSL https://ollama.com/install.sh | sh
+        sudo systemctl stop ollama || true
+        OLLAMA_MODELS="$HOME/karya-models" nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+        for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 2; done
+        ollama pull qwen3.5:4b

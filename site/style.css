@@ -10,7 +10,7 @@ h1{font-size:1.7rem;line-height:1.25}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
 .card p{color:var(--mute);margin:4px 0 0}
 label{display:block;margin:12px 0 4px}
-input,button{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea,input,button{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button{margin-top:16px;background:var(--accent);border:0;color:var(--bg);font-weight:700}
 output{display:block;margin-top:16px;white-space:pre-line;font-weight:600}
 .list li{margin-bottom:12px}

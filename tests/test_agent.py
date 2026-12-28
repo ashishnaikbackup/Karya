@@ -18,6 +18,15 @@ class Safety(unittest.TestCase):
         key = "AIza" + "a" * 30
         self.assertNotIn(key, safety.scrub(f"k={key}"))
 
+    def test_app_checks(self):
+        ok = "<!doctype html><html><head><title>a</title></head><body>hi</body></html>"
+        page, problem = safety.check_app("```html\n" + ok + "\n```")
+        self.assertIsNone(problem)
+        self.assertIn("Content-Security-Policy", page)
+        for bad in ('<img src="https://x.test/a">', "<script>fetch('/x')</script>",
+                    "<input type=password>", "<script>location.href='//x'</script>"):
+            self.assertIsNotNone(safety.check_app(ok.replace("hi", bad))[1], bad)
+
 
 class Guides(unittest.TestCase):
     def test_shipped_guides_valid(self):

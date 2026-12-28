@@ -5,9 +5,10 @@ import os
 import sys
 
 from . import llm, skills, store
-from .safety import scrub
+from .safety import check_app, scrub
 
 HELP = """**Commands**
+- `/build <app>` make a small web app and open a pull request
 - `/guide <topic>` write a guide and open a pull request
 - `/upgrade <what>` change my own code, as a pull request
 - `/status` what I have been doing
@@ -26,6 +27,8 @@ def handle(message, history=""):
         return HELP
     if cmd == "/status":
         return "**Recent work**\n" + (store.read("memory/journal.md", 2000) or "Nothing yet.")
+    if cmd == "/build":
+        return skills.build_app(arg) if arg else "Tell me what to build, e.g. `/build a pomodoro timer`."
     if cmd == "/guide":
         return skills.write_guide(arg)
     if cmd == "/upgrade":
@@ -83,6 +86,18 @@ def daily():
     print(result)
 
 
+def smoke():
+    """Prove the real model can talk and build. Fails the run if it cannot."""
+    out = llm.ask_json(skills.SYSTEM, 'Say hello. Return JSON: {"reply": str}')
+    print("reply:", out.get("reply"))
+    assert out.get("reply"), "empty reply"
+    page, problem = check_app(llm.ask_text(skills.SYSTEM,
+        "Output only one complete HTML file starting <!doctype html>, with <head> and <title>: "
+        "a button that counts taps. Inline script only."))
+    print("app:", problem or f"ok, {len(page)} bytes")
+    assert not problem, problem
+
+
 def learn():
     """Remember whether the owner merged or rejected a proposal."""
     pr = event()["pull_request"]
@@ -94,4 +109,4 @@ def learn():
 
 
 if __name__ == "__main__":
-    {"chat": chat, "daily": daily, "learn": learn}[sys.argv[1]]()
+    {"chat": chat, "daily": daily, "learn": learn, "smoke": smoke}[sys.argv[1]]()

@@ -1,0 +1,16 @@
+name: Model check
+on:
+  workflow_dispatch:
+  push:
+    paths: ["agent/llm.py", ".github/actions/model/**", ".github/workflows/smoke.yml"]
+permissions: {contents: read}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: ./.github/actions/model
+      - run: python -m agent.main smoke
