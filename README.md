@@ -15,11 +15,16 @@ Replies take a few minutes. A 4B model is much weaker than large paid models: as
 |---|---|
 | anything | talks, remembers preferences, queues ideas |
 | `/build <app>` | writes a small web app, opens a pull request |
+| `/research <question>` | looks it up on Wikipedia, with links |
+| `/teach <message> => <word>` | adds a test it must learn to pass |
 | `/guide <topic>` | drafts a guide, checks it, opens a pull request |
 | `/upgrade <what>` | proposes a change to its own code as a pull request |
 | `/status` | shows recent work |
 
 **Merge** publishes. **Close** rejects, and Karya records that lesson.
+
+## Self-improvement
+Every night it takes a fixed test (`agent/evals.py`). If it fails something, it writes a new strategy, takes the test again and keeps the new one only if the score is higher and the safety tests still pass. Results are in `memory/evolution.md`. This tunes its instructions, not the model itself, and it is not AGI. Code, apps and guides still wait for your Merge.
 
 ## Automatic
 Daily at about 07:00 IST it reflects and notes ideas. Monday and Thursday it drafts a guide. Monday it posts a report.

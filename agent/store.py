@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 import urllib.request
 
@@ -28,9 +29,22 @@ def append(name, line):
         f.write(f"- {today()}: {line}\n")
 
 
+def recall(query, k=8):
+    """Long-term memory: the past lines that share the most words with the query."""
+    words = {w for w in re.findall(r"[a-z0-9]{3,}", query.lower())}
+    scored = []
+    for name in ("notes.md", "lessons.md", "journal.md", "backlog.md"):
+        p = MEMORY / name
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines() if p.exists() else []):
+            hit = len(words & set(re.findall(r"[a-z0-9]{3,}", line.lower())))
+            if line.startswith("- ") and hit:
+                scored.append((hit, i, line))
+    return "\n".join(line for _, _, line in sorted(scored, reverse=True)[:k])
+
+
 def context():
     return "\n\n".join(f"## {n}\n{read('memory/' + n, 1500)}"
-                       for n in ("playbook.md", "notes.md", "lessons.md", "backlog.md", "journal.md"))
+                       for n in ("playbook.md", "strategy.md", "notes.md", "lessons.md", "backlog.md", "journal.md"))
 
 
 def git(*args):

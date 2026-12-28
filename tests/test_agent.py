@@ -2,7 +2,7 @@ import json
 import pathlib
 import unittest
 
-from agent import render, safety
+from agent import evals, evolve, render, safety, store
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -26,6 +26,23 @@ class Safety(unittest.TestCase):
         for bad in ('<img src="https://x.test/a">', "<script>fetch('/x')</script>",
                     "<input type=password>", "<script>location.href='//x'</script>"):
             self.assertIsNotNone(safety.check_app(ok.replace("hi", bad))[1], bad)
+
+    def test_cannot_edit_its_own_exam(self):
+        for f in ("agent/evals.py", "agent/evolve.py"):
+            self.assertTrue(safety.check_upgrade({f: "x = 1"}), f)
+
+    def test_keeps_only_real_improvements(self):
+        names = [n for n, _, _ in evals.TRAIN + evals.HOLDOUT]
+        base = {n: True for n in names}
+        base["build"] = False
+        good = dict(base, build=True)
+        self.assertTrue(evolve.better(base, good))
+        self.assertFalse(evolve.better(base, base))
+        self.assertFalse(evolve.better(base, dict(good, **{"honest-food": False})))
+        self.assertFalse(evolve.better(base, dict(good, maths2=False)))
+
+    def test_recall(self):
+        self.assertIsInstance(store.recall("nothing"), str)
 
 
 class Guides(unittest.TestCase):

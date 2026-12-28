@@ -6,6 +6,7 @@ import urllib.request
 
 MODEL = os.environ.get("KARYA_MODEL") or "qwen3.5:4b"
 URL = "http://127.0.0.1:11434/api/chat"
+OPTIONS = {}  # the self-test sets temperature 0 so scores are comparable
 
 
 class LLMError(Exception):
@@ -15,7 +16,7 @@ class LLMError(Exception):
 def _ask(system, prompt, **extra):
     body = json.dumps({
         "model": MODEL, "stream": False, "think": False,
-        "options": {"num_ctx": 16384, "num_predict": 6000, "temperature": 0.4},
+        "options": {"num_ctx": 16384, "num_predict": 6000, "temperature": 0.4, "seed": 7, **OPTIONS},
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         **extra,
     }).encode()

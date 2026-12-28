@@ -4,11 +4,13 @@ import json
 import os
 import sys
 
-from . import llm, skills, store
+from . import evolve, llm, skills, store
 from .safety import check_app, scrub
 
 HELP = """**Commands**
 - `/build <app>` make a small web app and open a pull request
+- `/research <question>` look it up on Wikipedia
+- `/teach <message> => <word>` add a test I must learn to pass
 - `/guide <topic>` write a guide and open a pull request
 - `/upgrade <what>` change my own code, as a pull request
 - `/status` what I have been doing
@@ -26,9 +28,14 @@ def handle(message, history=""):
     if cmd == "/help":
         return HELP
     if cmd == "/status":
-        return "**Recent work**\n" + (store.read("memory/journal.md", 2000) or "Nothing yet.")
+        return "**Recent work**\n" + (store.read("memory/journal.md", 2000) or "Nothing yet.") + \
+            "\n\n**Self-improvement log**\n" + (store.read("memory/evolution.md", 1500) or "Not run yet.")
     if cmd == "/build":
         return skills.build_app(arg) if arg else "Tell me what to build, e.g. `/build a pomodoro timer`."
+    if cmd == "/research":
+        return skills.research(arg) if arg else "Ask me something to look up."
+    if cmd == "/teach":
+        return evolve.teach(arg)
     if cmd == "/guide":
         return skills.write_guide(arg)
     if cmd == "/upgrade":
@@ -109,4 +116,4 @@ def learn():
 
 
 if __name__ == "__main__":
-    {"chat": chat, "daily": daily, "learn": learn, "smoke": smoke}[sys.argv[1]]()
+    {"chat": chat, "daily": daily, "learn": learn, "smoke": smoke, "evolve": evolve.run}[sys.argv[1]]()

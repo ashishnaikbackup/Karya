@@ -2,7 +2,7 @@
 import re
 
 # Files /upgrade may rewrite (through a pull request only).
-UPGRADABLE = re.compile(r"^(agent/(?!safety\.py$)[a-z_]+\.py|memory/playbook\.md)$")
+UPGRADABLE = re.compile(r"^(agent/(?!(?:safety|evals|evolve)\.py$)[a-z_]+\.py|memory/playbook\.md)$")
 SECRET = re.compile(r"(AIza[0-9A-Za-z_\-]{20,}|gh[pousr]_[0-9A-Za-z]{20,}|github_pat_\w{20,})")
 
 
