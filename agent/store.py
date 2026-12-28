@@ -44,7 +44,7 @@ def recall(query, k=8):
 
 def context():
     return "\n\n".join(f"## {n}\n{read('memory/' + n, 1500)}"
-                       for n in ("playbook.md", "strategy.md", "notes.md", "lessons.md", "backlog.md", "journal.md"))
+                       for n in ("playbook.md", "notes.md", "lessons.md", "backlog.md", "journal.md"))
 
 
 def git(*args):

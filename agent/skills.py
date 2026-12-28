@@ -33,7 +33,7 @@ write a guide; research if they ask you to look up facts; otherwise none. reques
 
 
 def chat(message, history=""):
-    memory = f"{store.context()}\n\n## Relevant past memory\n{store.recall(message)}"
+    memory = f"{store.context()}\n\n## Strategy (learned)\n{store.read('memory/strategy.md', 1500)}\n\n## Relevant past memory\n{store.recall(message)}"
     out = decide(message, history, memory)
     for note in (out.get("remember") or [])[:5]:
         store.append("notes.md", note)
