@@ -27,7 +27,8 @@ def decide(message, history="", memory=""):
 {message}
 
 Return JSON: {{"reply": str, "remember": [str], "backlog": [str], "action": "none"|"build"|"guide"|"research", "request": str}}.
-remember = durable non-private preferences or decisions only. backlog = concrete website tasks only.
+remember = durable non-private preferences or decisions; when the owner says "from now on", "always",
+"never" or "I prefer", you MUST copy that rule into remember. backlog = concrete website tasks only.
 action = build only if the owner asks you to make an app, tool, game or page; guide only if asked to
 write a guide; research if they ask you to look up facts; otherwise none. request = what to make or look up.""")
 
@@ -52,7 +53,7 @@ def chat(message, history=""):
 
 def write_guide(topic=""):
     """Draft, review with a second pass, then open a pull request."""
-    if any(p["head"]["ref"].startswith("karya/guide-") for p in store.api("GET", "/pulls?state=open&per_page=50")):
+    if any(p["head"]["ref"].startswith("karya/guide-") for p in store.api("GET", "/pulls?state=open&per_page=50")) and not store.config().get("autopilot"):
         return "A guide is already waiting for your review. Merge or close that pull request first."
     existing = [f.stem for f in (store.ROOT / "content" / "guides").glob("*.json")]
     ask = topic or "Pick the most useful unwritten topic from the backlog, or choose a better one."
@@ -70,7 +71,7 @@ Return JSON: {shape}""")
             f"""Score 1-10 for accuracy, usefulness and originality. Below 7 if anything looks invented.
 Return JSON: {{"score": int, "problems": [str]}}
 {json.dumps(guide)}""")
-        if not isinstance(review.get("score"), int) or review["score"] < 7:
+        if not isinstance(review.get("score"), int) or review["score"] < (8 if store.config().get("autopilot") else 7):
             problems = [str(p) for p in review.get("problems") or ["low review score"]]
     if problems:
         reason = "; ".join(problems)[:300]
@@ -82,11 +83,11 @@ Return JSON: {{"score": int, "problems": [str]}}
     (store.ROOT / "content" / "guides" / f"{slug}.json").write_text(
         json.dumps(guide, indent=2), encoding="utf-8")
     render.build()
-    link = store.open_pull_request(
+    link = store.publish(
         f"karya/guide-{slug}-{time.time_ns()}", f"Guide: {guide['title']}",
         f"{guide['summary']}\n\nCheck the facts, then Merge to publish. Close to reject.")
     store.append("journal.md", f"Proposed guide '{guide['title']}'")
-    return f"Draft ready for your review: {link}"
+    return link
 
 
 def upgrade(request):
@@ -131,11 +132,11 @@ handle empty or wrong input, and include a short line saying how to use it. Outp
     apps.mkdir(exist_ok=True)
     name = f"{slug}-{time.time_ns() % 100000}.html"
     (apps / name).write_text(page, encoding="utf-8")
-    link = store.open_pull_request(
+    link = store.publish(
         f"karya/app-{time.time_ns()}", f"App: {request[:60]}",
-        f"Request: {request}\n\nMerge to publish at site/apps/{name}. Close to reject.")
+        f"Request: {request}\n\nMerge to publish at apps/{name}. Close to reject.")
     store.append("journal.md", f"Proposed app '{request[:60]}'")
-    return f"App ready for review: {link}\nAfter you merge, open it from the Agent page on your site."
+    return f"{link}\nFind it under Apps on your site."
 
 
 def research(question):

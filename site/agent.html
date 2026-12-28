@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Talk to Karya | Karya Study Tools</title>
+<title>Talk to Karya | Karya</title>
 <meta name="description" content="Chat with the Karya agent.">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css"></head>
-<body><header><a href="index.html">Karya Study Tools</a> <a href="guides/index.html">Guides</a></header>
+<body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>Karya</h1><p class="lead">Ask, or tell it what to build. It opens a GitHub issue; tap Submit there. A reply takes a few minutes.</p>
 <textarea id="t" rows="4" placeholder="Build me a pomodoro timer"></textarea>
-<button id="s">Send to Karya</button>
+<button id="s">Send to Karya</button><p class="mute">Try:</p><div class="chips" id="chips"></div>
 <h2>Recent conversations</h2><div id="c">Loading…</div>
-<h2>Apps it built</h2><div id="a">None yet.</div>
 <script>
 const R="ashishnaikbackup/Karya",API="https://api.github.com/repos/"+R,OWNER="ashishnaikbackup";
 const $=i=>document.getElementById(i);
 const el=(tag,text,href)=>{const e=document.createElement(tag);e.textContent=text;if(href)e.href=href;return e};
+for(const c of ["Build me a tip splitter","/research who invented the transistor","/teach What is the site? => Karya","/status"]){const b=el("button",c);b.type="button";b.onclick=()=>{$("t").value=c};$("chips").append(b)}
 $("s").onclick=()=>{const m=$("t").value.trim();if(!m)return;
 location.href="https://github.com/"+R+"/issues/new?"+new URLSearchParams({title:m.slice(0,60),body:m})};
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()};
@@ -26,8 +27,6 @@ const last=all.filter(x=>x.user.login===OWNER||x.user.login==="github-actions[bo
 if(last){const p=el("p",last.body.slice(0,600));p.style.whiteSpace="pre-line";box.append(p)}}
 $("c").append(box)}
 }catch(e){$("c").textContent="Could not load from GitHub just now. Try again in a few minutes."}
-try{const f=(await get(API+"/contents/site/apps")).filter(x=>x.name.endsWith(".html"));
-if(f.length){$("a").textContent="";for(const x of f){const a=el("a",x.name.replace(/-\d+\.html$/,"").replace(/-/g," "),"apps/"+x.name);a.className="card";$("a").append(a)}}}catch(e){}
 })();
 </script></main>
-<footer><a href="privacy.html">Privacy</a></footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>

@@ -77,6 +77,28 @@ def api(method, path, payload=None):
         return json.load(res)
 
 
+def config():
+    path = MEMORY / "config.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def publish(branch, title, body):
+    """Content goes live directly on autopilot, otherwise as a pull request. Code never uses this."""
+    if not config().get("autopilot"):
+        return "Ready for your review: " + open_pull_request(branch, title, body)
+    git("add", "content", "site")
+    git("commit", "-m", title)
+    for attempt in range(4):
+        try:
+            git("pull", "--rebase", "--autostash")
+            git("push")
+            break
+        except subprocess.CalledProcessError:
+            if attempt == 3:
+                raise
+    return "Published on autopilot. It appears on your site in a few minutes."
+
+
 def open_pull_request(branch, title, body):
     """Commit the working tree changes on a new branch and open a PR. Returns a link."""
     base = git("rev-parse", "--abbrev-ref", "HEAD").strip()

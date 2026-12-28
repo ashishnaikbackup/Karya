@@ -4,13 +4,15 @@ import json
 import os
 import sys
 
-from . import evolve, llm, skills, store
+from . import evolve, llm, models, skills, store
 from .safety import check_app, scrub
 
 HELP = """**Commands**
 - `/build <app>` make a small web app and open a pull request
 - `/research <question>` look it up on Wikipedia
 - `/teach <message> => <word>` add a test I must learn to pass
+- `/autopilot on|off` publish apps and guides without asking
+- `/model <name:tag>` try another open model in the weekly contest
 - `/guide <topic>` write a guide and open a pull request
 - `/upgrade <what>` change my own code, as a pull request
 - `/status` what I have been doing
@@ -36,6 +38,11 @@ def handle(message, history=""):
         return skills.research(arg) if arg else "Ask me something to look up."
     if cmd == "/teach":
         return evolve.teach(arg)
+    if cmd == "/autopilot" and arg in ("on", "off"):
+        (store.MEMORY / "config.json").write_text(json.dumps({"autopilot": arg == "on"}), encoding="utf-8")
+        return f"Autopilot {arg}."
+    if cmd == "/model":
+        return models.add(arg)
     if cmd == "/guide":
         return skills.write_guide(arg)
     if cmd == "/upgrade":
@@ -72,7 +79,12 @@ def chat():
 def daily():
     monday = datetime.date.today().weekday() == 0
     try:
-        result = skills.write_guide() if datetime.date.today().weekday() in (0, 3) else None
+        day = datetime.date.today().weekday()
+        result = skills.write_guide() if day in (0, 3) else None
+        if day == 5:  # Saturday: build something useful unprompted
+            idea = llm.ask_json(skills.SYSTEM, store.context() + "\n\nName one small, new, useful tool for "
+                                'engineering students. Return JSON {"request": str}').get("request")
+            result = skills.build_app(str(idea)) if idea else None
         if result is None:
             out = llm.ask_json(skills.SYSTEM, store.context() +
                                '\n\nDaily reflection. Return JSON {"lesson": str, "idea": str}: one thing '
@@ -116,4 +128,4 @@ def learn():
 
 
 if __name__ == "__main__":
-    {"chat": chat, "daily": daily, "learn": learn, "smoke": smoke, "evolve": evolve.run}[sys.argv[1]]()
+    {"chat": chat, "daily": daily, "learn": learn, "smoke": smoke, "evolve": evolve.run, "models": models.contest}[sys.argv[1]]()

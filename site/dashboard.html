@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | Karya</title>
+<meta name="description" content="What the agent is doing and learning.">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css"></head>
+<body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main><h1>Agent dashboard</h1>
+<div class="grid"><div class="card"><p>Model</p><div id="model" class="stat">…</div></div><div class="card"><p>Autopilot</p><div id="auto" class="stat">…</div></div>
+<div class="card"><p>Apps</p><div id="apps" class="stat">…</div></div><div class="card"><p>Guides</p><div id="guides" class="stat">…</div></div></div>
+<h2>Controls</h2><div class="grid" id="ctl"></div>
+<h2>Self-improvement</h2><div id="evolution" class="card"></div><h2>Recent work</h2><div id="journal" class="card"></div>
+<h2>Lessons</h2><div id="lessons" class="card"></div><h2>Latest runs</h2><div id="runs" class="card">Loading…</div>
+<script>const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};const status=fetch("data/status.json",{cache:"no-store"}).then(r=>r.json());</script><script>
+const R="ashishnaikbackup/Karya";
+for(const [t,c] of [["Autopilot on","/autopilot on"],["Autopilot off","/autopilot off"],["Upgrade yourself","/upgrade"],["Status","/status"]]){
+const a=el("a",t,"card");a.href="https://github.com/"+R+"/issues/new?"+new URLSearchParams({title:c,body:c});$("ctl").append(a)}
+status.then(s=>{$("model").textContent=s.model;$("auto").textContent=s.autopilot?"On":"Off";$("apps").textContent=s.apps.length;$("guides").textContent=s.guides;
+for(const k of ["evolution","journal","lessons"]){$(k).textContent=s[k].length?"":"Nothing yet.";for(const x of s[k])$(k).append(el("pre",x))}}).catch(()=>$("evolution").textContent="Could not load.");
+fetch("https://api.github.com/repos/"+R+"/actions/runs?per_page=6").then(r=>r.ok?r.json():Promise.reject()).then(d=>{$("runs").textContent="";
+for(const x of d.workflow_runs){const a=el("a",(x.conclusion==="success"?"✅ ":x.conclusion==="failure"?"❌ ":"⏳ ")+x.name);a.href=x.html_url;const p=el("p","");p.append(a);$("runs").append(p)}}).catch(()=>$("runs").textContent="GitHub did not answer. Try later.");
+</script></main>
+<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>

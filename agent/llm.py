@@ -1,10 +1,12 @@
 """Open-weight model served by Ollama on the Actions runner. No API key, no account."""
 import json
 import os
+import pathlib
 import urllib.error
 import urllib.request
 
-MODEL = os.environ.get("KARYA_MODEL") or "qwen3.5:4b"
+_CHOSEN = pathlib.Path(__file__).resolve().parent.parent / "memory" / "model.txt"
+MODEL = os.environ.get("KARYA_MODEL") or (_CHOSEN.read_text().strip() if _CHOSEN.exists() else "qwen3.5:4b")
 URL = "http://127.0.0.1:11434/api/chat"
 OPTIONS = {}  # the self-test sets temperature 0 so scores are comparable
 

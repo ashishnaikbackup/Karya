@@ -34,21 +34,62 @@ def validate(g):
     return problems
 
 
+NAV = (("index.html", "Home"), ("apps.html", "Apps"), ("guides/index.html", "Guides"),
+       ("agent.html", "Chat"), ("dashboard.html", "Dashboard"))
+
+
 def page(title, desc, body, up=""):
     """up is the path from the page back to the site folder, so links work under any address."""
+    nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV[1:])
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)} | Karya Study Tools</title>
+<title>{e(title)} | Karya</title>
 <meta name="description" content="{e(desc)}">
+<link rel="manifest" href="{up}manifest.json">
 <link rel="stylesheet" href="{up}style.css"></head>
-<body><header><a href="{up}index.html">Karya Study Tools</a> <a href="{up}guides/index.html">Guides</a></header>
+<body><header><nav class="bar"><a class="brand" href="{up}index.html">⚡ Karya</a>{nav}</nav></header>
 <main>{body}</main>
-<footer><a href="{up}privacy.html">Privacy</a></footer></body></html>
+<footer><a href="{up}privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
 """
 
 
+def read_json(path, default):
+    try:
+        return json.loads((ROOT / path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def lines(name, k=12):
+    p = ROOT / "memory" / name
+    rows = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+    return [r[2:] for r in rows if r.startswith("- ")][-k:][::-1]
+
+
+def build_data():
+    """Snapshot of the agent and the app gallery for the static pages."""
+    data = ROOT / "site" / "data"
+    data.mkdir(exist_ok=True)
+    apps = []
+    for f in sorted((ROOT / "site" / "apps").glob("*.html")):
+        m = re.search(r"<title>(.*?)</title>", f.read_text(encoding="utf-8"), re.I | re.S)
+        apps.append({"file": f.name, "title": html.unescape(m.group(1).strip())[:60] if m else f.stem})
+    model = ROOT / "memory" / "model.txt"
+    support = str(read_json("site/config.json", {}).get("support_url", ""))
+    (data / "status.json").write_text(json.dumps({
+        "apps": apps,
+        "guides": len(list((ROOT / "content" / "guides").glob("*.json"))),
+        "model": model.read_text().strip() if model.exists() else "default",
+        "autopilot": bool(read_json("memory/config.json", {}).get("autopilot")),
+        "support": support if support.startswith("https://") else "",
+        "evolution": lines("evolution.md"), "journal": lines("journal.md"),
+        "lessons": lines("lessons.md"),
+    }), encoding="utf-8")
+
+
 def build():
+    build_data()
     out = ROOT / "site" / "guides"
     out.mkdir(parents=True, exist_ok=True)
     items = []

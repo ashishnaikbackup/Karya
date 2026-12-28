@@ -28,7 +28,7 @@ class Safety(unittest.TestCase):
             self.assertIsNotNone(safety.check_app(ok.replace("hi", bad))[1], bad)
 
     def test_cannot_edit_its_own_exam(self):
-        for f in ("agent/evals.py", "agent/evolve.py"):
+        for f in ("agent/evals.py", "agent/evolve.py", "agent/models.py"):
             self.assertTrue(safety.check_upgrade({f: "x = 1"}), f)
 
     def test_keeps_only_real_improvements(self):

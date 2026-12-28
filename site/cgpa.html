@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CGPA calculator | Karya Study Tools</title>
-<meta name="description" content="Credit-weighted CGPA from your semester SGPAs.">
+<title>CGPA calculator | Karya</title>
+<meta name="description" content="Credit-weighted CGPA.">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css"></head>
-<body><header><a href="index.html">Karya Study Tools</a> <a href="guides/index.html">Guides</a></header>
+<body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>CGPA calculator</h1><p class="lead">Credit-weighted CGPA from your semester SGPAs.</p>
 <form id="f"><label for="r">One semester per line: SGPA, credits</label><textarea id="r" rows="8" style="width:100%;font:inherit" placeholder="7.8, 22&#10;8.1, 24" required></textarea><button>Calculate</button></form><output id="o"></output>
 <script src="calc.js"></script><script>
@@ -13,4 +14,4 @@ document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();co
 if(rows.some(r=>r.length!==2||r.some(x=>!Number.isFinite(x)||x<0))){o.textContent="Use one 'SGPA, credits' pair per line.";return}
 o.textContent=`CGPA: ${Calc.cgpa(rows).toFixed(2)}`;});
 </script></main>
-<footer><a href="privacy.html">Privacy</a></footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
