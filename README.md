@@ -26,7 +26,7 @@ GitHub Pages is not for running an online business. Add a voluntary support link
 ## On the site
 | Page | What you can do | Needs |
 |---|---|---|
-| Studio | chat, build apps, save and teach, all on your device | a browser with WebGPU |
+| Studio | chat, build apps, save and teach, all on your device (heavy on phones; use Agent there) | a browser with WebGPU |
 | Agent | talk to the GitHub agent and run its controls | optional token (Issues only, this repo) to stay on the page |
 | Dashboard, Apps, Guides, tools | read and use | nothing |
 

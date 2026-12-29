@@ -4,7 +4,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { $("status").textContent = "This browser would not save that."; } };
-let engine = null, mode = "chat", last = null, history = [], strategy = "";
+// Phones and low-memory devices get smaller models and shorter answers, to limit heat and freezing.
+const phone = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
+const IDLE_MS = 3 * 60 * 1000;
+let worker = null, idle = 0, busy = false, engine = null, mode = "chat", last = null, history = [], strategy = "";
 let notes = load("karya-notes"), apps = load("karya-apps");
 
 fetch("data/status.json", { cache: "no-store" }).then((r) => r.json()).then((s) => (strategy = s.strategy || "")).catch(() => {});
@@ -17,21 +20,47 @@ async function setup() {
     return;
   }
   const f16 = adapter.features.has("shader-f16");
-  const list = f16
-    ? [["Qwen3.5-0.8B-q4f16_1-MLC", "Light (phones)"], ["Qwen3.5-2B-q4f16_1-MLC", "Better"], ["Qwen3.5-4B-q4f16_1-MLC", "Best (strong laptop)"]]
-    : [["Qwen3-0.6B-q4f32_1-MLC", "Light"], ["Qwen3-1.7B-q4f32_1-MLC", "Better"]];
+  const tiny = [f16 ? "SmolLM2-360M-Instruct-q4f16_1-MLC" : "SmolLM2-360M-Instruct-q4f32_1-MLC", "Coolest, basic answers"];
+  const light = [f16 ? "Qwen3.5-0.8B-q4f16_1-MLC" : "Qwen3-0.6B-q4f32_1-MLC", "Smarter, warmer"];
+  const better = [f16 ? "Qwen3.5-2B-q4f16_1-MLC" : "Qwen3-1.7B-q4f32_1-MLC", "Better, laptop"];
+  const list = phone ? [tiny, light] : [light, better, tiny, ...(f16 ? [["Qwen3.5-4B-q4f16_1-MLC", "Best, strong laptop"]] : [])];
   for (const [id, name] of list) { const o = el("option", `${name}: ${id.split("-q")[0]}`); o.value = id; $("model").append(o); }
+  if (phone) $("status").textContent = "On a phone this can warm the device and use battery. For building apps, the Agent page is better: it runs on GitHub.";
 }
+
+// Free the memory and stop the GPU. The download stays cached.
+function release(message) {
+  clearTimeout(idle);
+  if (!worker) return;
+  worker.terminate();
+  worker = engine = null; busy = false;
+  $("go").disabled = true; $("stop").hidden = true; $("free").hidden = true; $("load").disabled = false;
+  $("status").textContent = message;
+}
+function rest() {
+  clearTimeout(idle);
+  idle = setTimeout(() => { if (!busy) release("AI unloaded after a few idle minutes to save battery. Tap Load AI to resume."); }, IDLE_MS);
+}
+$("free").onclick = () => release("AI unloaded.");
+$("stop").onclick = () => engine && engine.interruptGenerate();
+document.addEventListener("visibilitychange", () => { if (document.hidden && busy) engine.interruptGenerate(); });
 
 $("load").onclick = async () => {
   $("load").disabled = true; $("go").disabled = true;
   try {
     const webllm = await import(LIB);
-    engine = await webllm.CreateMLCEngine($("model").value, { initProgressCallback: (p) => ($("status").textContent = p.text) });
+    release("");
+    $("load").disabled = true;
+    worker = new Worker("worker.js", { type: "module" });
+    const failed = new Promise((_, no) => (worker.onerror = () => no(new Error("the AI worker did not start"))));
+    engine = await Promise.race([failed, webllm.CreateWebWorkerMLCEngine(worker, $("model").value,
+      { initProgressCallback: (p) => ($("status").textContent = p.text) }, { context_window_size: phone ? 2048 : 4096 })]);
+    $("free").hidden = false;
+    rest();
     $("status").textContent = "Ready. Runs fully on this device.";
     $("go").disabled = false;
   } catch (e) {
-    $("status").textContent = "Could not load: " + e.message + ". Try the lighter model.";
+    release("Could not load: " + e.message + ". Try the first model, or use the Agent page.");
   }
   $("load").disabled = false;
 };
@@ -45,31 +74,33 @@ function setMode(m) {
 $("mchat").onclick = () => setMode("chat");
 $("mbuild").onclick = () => setMode("build");
 
-async function generate(messages, out) {
-  let text = "";
-  const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0.4, max_tokens: 4000, extra_body: { enable_thinking: false } });
+async function generate(messages, out, limit) {
+  let text = "", drawn = 0;
+  const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0.4, max_tokens: limit, extra_body: { enable_thinking: false } });
   for await (const part of stream) {
     text += part.choices[0]?.delta?.content || "";
-    out.textContent = text;
+    if (Date.now() - drawn > 200) { out.textContent = text; drawn = Date.now(); } // redraw at most 5 times a second
   }
+  out.textContent = text;
   return text;
 }
 
 $("go").onclick = async () => {
   const q = $("q").value.trim();
   if (!q || !engine) return;
-  $("go").disabled = true; $("load").disabled = true; $("q").value = "";
+  clearTimeout(idle); busy = true;
+  $("go").disabled = true; $("load").disabled = true; $("stop").hidden = false; $("q").value = "";
   $("log").append(el("div", q, "msg me"));
   const out = el("div", "…", "msg");
   $("log").append(out);
-  const about = `You are Karya, a study assistant running in the user's browser. Be honest; say when unsure.\n${strategy}\nThings the user told you:\n${notes.join("\n")}`;
+  const about = `You are Karya, a study assistant running in the user's browser. Be honest; say when unsure.\n${strategy.slice(0, 600)}\nThings the user told you:\n${notes.slice(-6).join("\n").slice(0, 600)}`;
   try {
     if (mode === "chat") {
       history.push({ role: "user", content: q });
-      const a = await generate([{ role: "system", content: about }, ...history.slice(-8)], out);
+      const a = await generate([{ role: "system", content: about }, ...history.slice(phone ? -3 : -7)], out, phone ? 300 : 700);
       history.push({ role: "assistant", content: a });
     } else {
-      const a = await generate([{ role: "system", content: "Output only one complete HTML file starting with <!doctype html>, with <head>, <title> and a mobile viewport. Inline CSS and JavaScript only. No links, libraries, images, storage or network calls." }, { role: "user", content: q }], out);
+      const a = await generate([{ role: "system", content: "Output only one complete HTML file starting with <!doctype html>, with <head>, <title> and a mobile viewport. Inline CSS and JavaScript only. No links, libraries, images, storage or network calls." }, { role: "user", content: q }], out, phone ? 1500 : 3000);
       const r = checkApp(a);
       if (r.problem) out.textContent = "That attempt failed the safety check (" + r.problem + "). Try describing it more simply.";
       else { last = r; $("frame").srcdoc = r.page; $("preview").hidden = false; out.textContent = "Built: " + r.title; }
@@ -77,7 +108,9 @@ $("go").onclick = async () => {
   } catch (e) {
     out.textContent = "Something went wrong: " + e.message;
   }
-  $("go").disabled = false; $("load").disabled = false;
+  busy = false; $("stop").hidden = true; $("load").disabled = false;
+  if (engine) { $("go").disabled = false; rest(); }
+  if ($("log").children.length > 40) $("log").firstChild.remove();
 };
 
 function drawApps() {

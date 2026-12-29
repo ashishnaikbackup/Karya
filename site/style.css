@@ -30,3 +30,5 @@ pre{white-space:pre-wrap;margin:0;font:inherit;font-size:.9rem}
 button:disabled{opacity:.5;cursor:default}
 .chips button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on)}
 summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+@media (pointer:coarse){header{position:static}.hero{background:var(--accent)}}
