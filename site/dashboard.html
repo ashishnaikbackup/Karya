@@ -15,7 +15,7 @@
 <script>const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};const status=fetch("data/status.json",{cache:"no-store"}).then(r=>r.json());</script><script>
 const R="ashishnaikbackup/Karya";
 for(const [t,c] of [["Autopilot on","/autopilot on"],["Autopilot off","/autopilot off"],["Upgrade yourself","/upgrade"],["Status","/status"]]){
-const a=el("a",t,"card");a.href="https://github.com/"+R+"/issues/new?"+new URLSearchParams({title:c,body:c});$("ctl").append(a)}
+const a=el("a",t,"card");a.href="agent.html?"+new URLSearchParams({q:c});$("ctl").append(a)}
 status.then(s=>{$("model").textContent=s.model;$("auto").textContent=s.autopilot?"On":"Off";$("apps").textContent=s.apps.length;$("guides").textContent=s.guides;
 for(const k of ["evolution","journal","lessons"]){$(k).textContent=s[k].length?"":"Nothing yet.";for(const x of s[k])$(k).append(el("pre",x))}}).catch(()=>$("evolution").textContent="Could not load.");
 fetch("https://api.github.com/repos/"+R+"/actions/runs?per_page=6").then(r=>r.ok?r.json():Promise.reject()).then(d=>{$("runs").textContent="";

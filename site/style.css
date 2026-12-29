@@ -19,9 +19,14 @@ a.card:hover,a.card:focus-visible{border-color:var(--accent)}
 .icon{font-size:1.6rem;display:block}
 .stat{font-size:clamp(1.1rem,4.5vw,1.5rem);font-weight:800}
 label{display:block;margin:12px 0 4px}
-input,textarea,button{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select,input,textarea,button{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button{margin-top:12px;background:var(--accent);border:0;color:var(--on);font-weight:700;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;margin:0;padding:6px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:400}
 output{display:block;margin-top:16px;white-space:pre-line;font-weight:600}
 .list li{margin-bottom:12px}
 pre{white-space:pre-wrap;margin:0;font:inherit;font-size:.9rem}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{margin-left:15%;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.chips button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on)}
+summary{cursor:pointer;font-weight:600}

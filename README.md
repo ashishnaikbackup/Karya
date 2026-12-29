@@ -18,10 +18,17 @@ No keys. It runs an open model inside GitHub Actions, so replies take a few minu
 | nightly | takes its self-test and tries a better strategy |
 | Sunday | tests other listed models and switches only to a higher scorer |
 
-**Autopilot is on:** guides and apps that pass the checks publish without review. Turn off with `/autopilot off`. Code changes (`/upgrade`) always wait for your Merge. New models are not discovered automatically: add one with `/model name:tag`.
+**Autopilot is on:** guides and apps that pass the checks publish without review. Turn off with `/autopilot off`. Code changes (`/upgrade`) always wait for your Merge. The contest also checks a short list of expected newer models (`WATCH` in `agent/models.py`). Add others with `/model name:tag`.
 
 ## Earning
-GitHub Pages is not for running an online business. You may add a voluntary support link in `site/config.json`. Ads or sales need another host and your own accounts. Income depends on visitors and may be zero.
+GitHub Pages is not for running an online business. Add a voluntary support link with `/support https://...`. Ads or sales need another host and your own accounts. Income depends on visitors and may be zero.
+
+## On the site
+| Page | What you can do | Needs |
+|---|---|---|
+| Studio | chat, build apps, save and teach, all on your device | a browser with WebGPU |
+| Agent | talk to the GitHub agent and run its controls | optional token (Issues only, this repo) to stay on the page |
+| Dashboard, Apps, Guides, tools | read and use | nothing |
 
 ## Using it
 | You write in an issue | It does |

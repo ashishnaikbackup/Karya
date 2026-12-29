@@ -35,7 +35,7 @@ def validate(g):
 
 
 NAV = (("index.html", "Home"), ("apps.html", "Apps"), ("guides/index.html", "Guides"),
-       ("agent.html", "Chat"), ("dashboard.html", "Dashboard"))
+       ("studio.html", "Studio"), ("agent.html", "Agent"), ("dashboard.html", "Dashboard"))
 
 
 def page(title, desc, body, up=""):
@@ -67,22 +67,40 @@ def lines(name, k=12):
     return [r[2:] for r in rows if r.startswith("- ")][-k:][::-1]
 
 
+def app_sources():
+    return sorted((ROOT / "content" / "apps").glob("*.html"))
+
+
+def app_title(source, fallback):
+    m = re.search(r"<title>(.*?)</title>", source, re.I | re.S)
+    return html.unescape(m.group(1).strip())[:60] if m else fallback
+
+
+def build_apps():
+    out = ROOT / "site" / "apps"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in app_sources():
+        source = f.read_text(encoding="utf-8")
+        body = (f'<iframe sandbox="allow-scripts allow-forms" srcdoc="{e(source)}" title="app" '
+                'style="width:100%;height:75vh;border:0;border-radius:16px;background:#fff"></iframe>')
+        (out / f.name).write_text(page(app_title(source, f.stem), "An app built by Karya.", body, "../"), encoding="utf-8")
+
+
 def build_data():
     """Snapshot of the agent and the app gallery for the static pages."""
     data = ROOT / "site" / "data"
     data.mkdir(exist_ok=True)
-    apps = []
-    for f in sorted((ROOT / "site" / "apps").glob("*.html")):
-        m = re.search(r"<title>(.*?)</title>", f.read_text(encoding="utf-8"), re.I | re.S)
-        apps.append({"file": f.name, "title": html.unescape(m.group(1).strip())[:60] if m else f.stem})
+    apps = [{"file": f.name, "title": app_title(f.read_text(encoding="utf-8"), f.stem)} for f in app_sources()]
     model = ROOT / "memory" / "model.txt"
-    support = str(read_json("site/config.json", {}).get("support_url", ""))
+    support = str(read_json("memory/config.json", {}).get("support_url", ""))
     (data / "status.json").write_text(json.dumps({
         "apps": apps,
         "guides": len(list((ROOT / "content" / "guides").glob("*.json"))),
         "model": model.read_text().strip() if model.exists() else "default",
         "autopilot": bool(read_json("memory/config.json", {}).get("autopilot")),
         "support": support if support.startswith("https://") else "",
+        "strategy": (ROOT / "memory" / "strategy.md").read_text(encoding="utf-8")[:1500]
+        if (ROOT / "memory" / "strategy.md").exists() else "",
         "evolution": lines("evolution.md"), "journal": lines("journal.md"),
         "lessons": lines("lessons.md"),
     }), encoding="utf-8")
@@ -90,6 +108,7 @@ def build_data():
 
 def build():
     build_data()
+    build_apps()
     out = ROOT / "site" / "guides"
     out.mkdir(parents=True, exist_ok=True)
     items = []

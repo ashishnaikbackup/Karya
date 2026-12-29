@@ -82,6 +82,11 @@ def config():
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def set_config(**changes):
+    MEMORY.mkdir(exist_ok=True)
+    (MEMORY / "config.json").write_text(json.dumps({**config(), **changes}), encoding="utf-8")
+
+
 def publish(branch, title, body):
     """Content goes live directly on autopilot, otherwise as a pull request. Code never uses this."""
     if not config().get("autopilot"):

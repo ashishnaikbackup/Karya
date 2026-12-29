@@ -2,6 +2,7 @@
 import datetime
 import json
 import os
+import re
 import sys
 
 from . import evolve, llm, models, skills, store
@@ -12,6 +13,7 @@ HELP = """**Commands**
 - `/research <question>` look it up on Wikipedia
 - `/teach <message> => <word>` add a test I must learn to pass
 - `/autopilot on|off` publish apps and guides without asking
+- `/support <https link>` show a support button on the site
 - `/model <name:tag>` try another open model in the weekly contest
 - `/guide <topic>` write a guide and open a pull request
 - `/upgrade <what>` change my own code, as a pull request
@@ -39,8 +41,13 @@ def handle(message, history=""):
     if cmd == "/teach":
         return evolve.teach(arg)
     if cmd == "/autopilot" and arg in ("on", "off"):
-        (store.MEMORY / "config.json").write_text(json.dumps({"autopilot": arg == "on"}), encoding="utf-8")
+        store.set_config(autopilot=arg == "on")
         return f"Autopilot {arg}."
+    if cmd == "/support":
+        if arg and not re.fullmatch(r"https://[^\s\"'<>]{4,200}", arg):
+            return "Send `/support https://your-page` or `/support` on its own to remove it."
+        store.set_config(support_url=arg)
+        return "Support button " + ("set. It shows on the home page after the next deploy." if arg else "removed.")
     if cmd == "/model":
         return models.add(arg)
     if cmd == "/guide":

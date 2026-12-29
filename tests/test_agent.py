@@ -51,6 +51,19 @@ class Safety(unittest.TestCase):
             self.assertFalse(skills.decide("hello").get("remember"))
             self.assertFalse(skills.decide("I never understood op-amps").get("remember"))
 
+    def test_published_apps_are_sandboxed(self):
+        source = ROOT / "content" / "apps" / "zz-test.html"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('<!doctype html><html><head><title>T</title></head><body>"q"</body></html>')
+        try:
+            render.build_apps()
+            out = (ROOT / "site" / "apps" / "zz-test.html").read_text()
+            self.assertIn('sandbox="allow-scripts allow-forms" srcdoc="&lt;!doctype', out)
+            self.assertNotIn("allow-same-origin", out)
+        finally:
+            source.unlink()
+            (ROOT / "site" / "apps" / "zz-test.html").unlink()
+
 
 class Guides(unittest.TestCase):
     def test_shipped_guides_valid(self):

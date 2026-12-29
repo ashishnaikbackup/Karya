@@ -126,7 +126,7 @@ def build_app(request):
     """Write a one-page web app and open a pull request for it."""
     prompt = f"""Build this as ONE complete HTML file: {request[:2000]}
 Rules: start with <!doctype html>, include <head> with a <title> and mobile viewport, inline CSS and
-JavaScript only, no external links, libraries, images or network calls. Make it work on a phone,
+JavaScript only, no external links, libraries, images, browser storage or network calls. Make it work on a phone,
 handle empty or wrong input, and include a short line saying how to use it. Output only the HTML."""
     page, problem = safety.check_app(llm.ask_text(SYSTEM, prompt))
     if problem:  # one repair attempt
@@ -135,8 +135,8 @@ handle empty or wrong input, and include a short line saying how to use it. Outp
         store.append("lessons.md", f"App failed checks: {problem}")
         return f"I built it but it failed my safety check: {problem}. Try describing it more simply."
     slug = render.slugify(request)[:40]
-    apps = store.ROOT / "site" / "apps"
-    apps.mkdir(exist_ok=True)
+    apps = store.ROOT / "content" / "apps"
+    apps.mkdir(parents=True, exist_ok=True)
     name = f"{slug}-{time.time_ns() % 100000}.html"
     (apps / name).write_text(page, encoding="utf-8")
     link = store.publish(

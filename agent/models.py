@@ -5,6 +5,7 @@ import subprocess
 
 from . import evals, llm, store
 
+WATCH = ["qwen4:4b", "qwen4:9b", "qwen3.6:4b", "gemma4:e2b", "gemma4:e4b", "gemma5:4b"]
 TAG = re.compile(r"^[a-z0-9._-]+:[a-z0-9._-]+$")
 
 
@@ -27,7 +28,7 @@ def contest():
     strategy = store.read("memory/strategy.md", 1500)
     current = llm.MODEL
     scores = {}
-    for tag in [current] + [t for t in candidates() if t != current and TAG.match(t)]:
+    for tag in [current] + [t for t in dict.fromkeys(candidates() + WATCH) if t != current and TAG.match(t)]:
         llm.MODEL = tag
         if subprocess.run(["ollama", "pull", tag]).returncode:
             continue

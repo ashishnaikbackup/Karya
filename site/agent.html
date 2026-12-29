@@ -1,32 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Talk to Karya | Karya</title>
-<meta name="description" content="Chat with the Karya agent.">
+<title>Agent | Karya</title>
+<meta name="description" content="Talk to the Karya agent.">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css"></head>
-<body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
-<main><h1>Karya</h1><p class="lead">Ask, or tell it what to build. It opens a GitHub issue; tap Submit there. A reply takes a few minutes.</p>
-<textarea id="t" rows="4" placeholder="Build me a pomodoro timer"></textarea>
-<button id="s">Send to Karya</button><p class="mute">Try:</p><div class="chips" id="chips"></div>
-<h2>Recent conversations</h2><div id="c">Loading…</div>
-<script>
-const R="ashishnaikbackup/Karya",API="https://api.github.com/repos/"+R,OWNER="ashishnaikbackup";
-const $=i=>document.getElementById(i);
-const el=(tag,text,href)=>{const e=document.createElement(tag);e.textContent=text;if(href)e.href=href;return e};
-for(const c of ["Build me a tip splitter","/research who invented the transistor","/teach What is the site? => Karya","/status"]){const b=el("button",c);b.type="button";b.onclick=()=>{$("t").value=c};$("chips").append(b)}
-$("s").onclick=()=>{const m=$("t").value.trim();if(!m)return;
-location.href="https://github.com/"+R+"/issues/new?"+new URLSearchParams({title:m.slice(0,60),body:m})};
-const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()};
-(async()=>{try{
-const list=(await get(API+"/issues?state=all&per_page=15")).filter(i=>!i.pull_request).slice(0,5);
-$("c").textContent=list.length?"":"Nothing yet.";
-for(const i of list){const box=el("div","");box.className="card";box.append(el("a",i.title,i.html_url));
-if(i.comments){const all=await get(i.comments_url+"?per_page=100");
-const last=all.filter(x=>x.user.login===OWNER||x.user.login==="github-actions[bot]").pop();
-if(last){const p=el("p",last.body.slice(0,600));p.style.whiteSpace="pre-line";box.append(p)}}
-$("c").append(box)}
-}catch(e){$("c").textContent="Could not load from GitHub just now. Try again in a few minutes."}
-})();
-</script></main>
+<body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="studio.html">Studio</a><a href="agent.html">Agent</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main><h1>Karya agent</h1><p class="lead">The full agent that runs on GitHub: it learns, publishes and upgrades. A reply takes a few minutes.</p>
+<details class="card" id="conn"><summary>Connect GitHub to chat without leaving this page (optional, owner only)</summary>
+<p class="mute">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>: Repository access → only <b>Karya</b>; Permissions → <b>Issues: Read and write</b>; nothing else. It stays in your browser and is sent only to api.github.com. Never share it.</p>
+<input id="tok" type="password" autocomplete="off" placeholder="Paste token" aria-label="GitHub token"><label><input type="checkbox" id="keep" style="width:auto"> Remember on this device (not on shared computers)</label><button id="save">Connect</button><button id="off">Disconnect</button></details>
+<p id="state" class="mute" role="status"></p><div id="log"></div>
+<label for="q">Message or command</label><textarea id="q" rows="3" placeholder="Build me a tip splitter"></textarea><button id="send">Send</button><button id="new">New conversation</button>
+<h2>Controls</h2><div class="chips" id="chips"></div>
+<h2>Recent conversations</h2><div id="recent">Loading…</div>
+<script src="agent.js"></script></main>
 <footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
