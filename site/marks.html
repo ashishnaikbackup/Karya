@@ -4,6 +4,7 @@
 <title>Marks needed to pass | Karya</title>
 <meta name="description" content="Find the end-semester score you need.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css"></head>
 <body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>Marks needed to pass</h1><p class="lead">Find the end-semester score you need. Enter your own college's pass rule.</p>
@@ -13,4 +14,4 @@ const v=id=>document.getElementById(id).value, n=id=>Number(v(id));
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const r=Calc.marksNeeded(n("i"),n("p"),n("m"));
 o.textContent=r.possible?`You need at least ${r.need} out of ${n("m")}.\nSome colleges also set a separate minimum for the paper, so check yours.`:`You would need ${r.need}, more than the paper carries. Check the numbers you entered.`;});
 </script></main>
-<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · <a href="mailto:ashishnaikbackup@gmail.com">Contact</a> · Some content is AI-written. Check important facts.</footer></body></html>

@@ -47,10 +47,11 @@ def page(title, desc, body, up=""):
 <title>{e(title)} | Karya</title>
 <meta name="description" content="{e(desc)}">
 <link rel="manifest" href="{up}manifest.json">
+<link rel="icon" href="{up}icon.svg">
 <link rel="stylesheet" href="{up}style.css"></head>
 <body><header><nav class="bar"><a class="brand" href="{up}index.html">⚡ Karya</a>{nav}</nav></header>
 <main>{body}</main>
-<footer><a href="{up}privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
+<footer><a href="{up}privacy.html">Privacy</a> · <a href="mailto:ashishnaikbackup@gmail.com">Contact</a> · Some content is AI-written. Check important facts.</footer></body></html>
 """
 
 
@@ -106,6 +107,21 @@ def build_data():
     }), encoding="utf-8")
 
 
+BASE = "https://ashishnaikbackup.github.io/Karya/"
+
+
+def build_extras():
+    """Sitemap for search engines and a friendly page for broken links."""
+    site = ROOT / "site"
+    urls = [p.relative_to(site).as_posix() for p in sorted(site.rglob("*.html")) if p.name != "404.html"]
+    (site / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
+    (site / "404.html").write_text(page(
+        "Page not found", "This page does not exist.",
+        f'<h1>Page not found</h1><p><a href="{BASE}">Go to the home page</a></p>', BASE), encoding="utf-8")
+
+
 def build():
     build_data()
     build_apps()
@@ -122,6 +138,7 @@ def build():
     (out / "index.html").write_text(
         page("Study guides", "Short, practical exam study guides.",
              f"<h1>Study guides</h1><ul class='list'>{''.join(items)}</ul>", "../"), encoding="utf-8")
+    build_extras()
 
 
 if __name__ == "__main__":

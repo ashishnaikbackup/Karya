@@ -4,6 +4,7 @@
 <title>Study planner | Karya</title>
 <meta name="description" content="Split topics over your days.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css"></head>
 <body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>Study planner</h1><p class="lead">Spread your topics evenly over the days you have left.</p>
@@ -13,4 +14,4 @@ const v=id=>document.getElementById(id).value, n=id=>Number(v(id));
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const topics=v("x").split("\n").map(s=>s.trim()).filter(Boolean);
 o.textContent=Calc.plan(topics,Math.max(1,Math.floor(n("d")))).map((d,i)=>`Day ${i+1}: ${d.join(", ")}`).join("\n");});
 </script></main>
-<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · <a href="mailto:ashishnaikbackup@gmail.com">Contact</a> · Some content is AI-written. Check important facts.</footer></body></html>

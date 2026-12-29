@@ -4,6 +4,7 @@
 <title>Focus timer | Karya</title>
 <meta name="description" content="25 minutes of work, 5 of rest.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css"></head>
 <body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>Focus timer</h1><p class="lead">25 minutes of work, then 5 of rest.</p>
@@ -16,4 +17,4 @@ $("b").onclick=()=>{if(id){clearInterval(id);id=0;$("b").textContent="Resume";re
 end=Date.now()+left*1000;$("b").textContent="Pause";id=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));
 if(!left){if(work)$("n").textContent="Sessions finished: "+(++done);work=!work;left=work?1500:300;end=Date.now()+left*1000}show()},250)};
 </script></main>
-<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · <a href="mailto:ashishnaikbackup@gmail.com">Contact</a> · Some content is AI-written. Check important facts.</footer></body></html>

@@ -3,3 +3,5 @@ __pycache__/
 .env
 site/data/
 site/apps/
+site/sitemap.xml
+site/404.html

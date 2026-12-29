@@ -4,6 +4,7 @@
 <title>Flashcards | Karya</title>
 <meta name="description" content="Make and revise your own cards.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css"></head>
 <body><header><nav class="bar"><a class="brand" href="index.html">⚡ Karya</a><a href="apps.html">Apps</a><a href="guides/index.html">Guides</a><a href="agent.html">Chat</a><a href="dashboard.html">Dashboard</a></nav></header>
 <main><h1>Flashcards</h1><p class="lead">Saved only on this device.</p>
@@ -21,4 +22,4 @@ $("del").onclick=()=>{cards.splice(i,1);i=0;flip=false;save();show()};
 $("add").onclick=()=>{const q=$("q").value.trim(),a=$("a").value.trim();if(!q||!a)return;cards.push([q,a]);i=cards.length-1;flip=false;save();show();$("q").value=$("a").value=""};
 show();
 </script></main>
-<footer><a href="privacy.html">Privacy</a> · Some content is AI-written. Check important facts.</footer></body></html>
+<footer><a href="privacy.html">Privacy</a> · <a href="mailto:ashishnaikbackup@gmail.com">Contact</a> · Some content is AI-written. Check important facts.</footer></body></html>
