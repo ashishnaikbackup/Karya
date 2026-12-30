@@ -3,3 +3,4 @@
 - 2026-12-28: removed the first strategy; the test was too weak to catch its bad rules
 - 2026-12-28: score 11/13, tried a change, it was not better so I dropped it (was failing: remember)
 - 2026-12-29: score 13/13, all training tests pass
+- 2026-12-30: score 12/13, all training tests pass
