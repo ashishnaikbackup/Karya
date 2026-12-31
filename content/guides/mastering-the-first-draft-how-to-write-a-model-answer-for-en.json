@@ -1,0 +1,44 @@
+{
+  "title": "Mastering the First Draft: How to Write a Model Answer for Engineering Exams",
+  "summary": "This guide teaches students how to construct high-scoring technical answers by focusing on structure, clarity, and precision. It moves beyond generic revision tips to provide a concrete framework for writing 'model' exam solutions that demonstrate deep understanding.",
+  "sections": [
+    {
+      "heading": "The Anatomy of a Model Answer",
+      "paragraphs": [
+        "A model answer is not just about getting the right final result; it is about demonstrating your thought process clearly under time pressure. In engineering exams, markers look for three things: correct methodology, logical flow, and precise notation. Your answer should read as if you are explaining the solution to a peer, not just solving an equation for yourself.",
+        "To achieve this, adopt the 'Show, Don't Tell' principle. Instead of writing 'I will use the formula for X,' write the formula itself immediately followed by your substitution. This saves time and removes ambiguity. A common mistake is over-explaining basic concepts; assume the marker knows what a resistor or an integral is, but do not assume they know how you applied it to this specific circuit or problem."
+      ]
+    },
+    {
+      "heading": "Step 1: Deconstruct the Question",
+      "paragraphs": [
+        "Before writing a single word, analyze the question stem. Identify keywords that dictate your approach. Words like 'derive,' 'prove,' 'design,' and 'discuss' require different structures than 'calculate' or 'state.' If the question asks for a 'discussion,' you must provide context, limitations, and comparisons, not just numbers.",
+        "Worked Example: Consider a question asking to 'Design a filter circuit that attenuates frequencies below 1kHz.' A weak answer might only draw an RC circuit and calculate its cutoff frequency. A strong answer identifies the requirement as a low-pass filter, selects an active or passive topology based on gain needs, calculates component values for the specific cutoff frequency, and discusses stability or noise considerations relevant to the design."
+      ]
+    },
+    {
+      "heading": "Step 2: Structure Your Solution",
+      "paragraphs": [
+        "Structure your answer using a 'Claim-Evidence-Reasoning' loop. Start with the claim (the final answer or design), back it up with evidence (formulas, diagrams, calculations), and explain the reasoning (why those formulas apply here). This creates a narrative that is easy for the marker to follow.",
+        "Use headers and bullet points liberally. If you are writing by hand, use clear spacing. If typing, use Markdown headers. Break complex derivations into numbered steps. For instance: 1. Identify knowns, 2. Select governing equation, 3. Rearrange for target variable, 4. Substitute values.",
+        "Visual aids are non-negotiable in engineering. A messy diagram is worse than no diagram. Sketch free-body diagrams, signal flow graphs, or block diagrams before starting calculations. Label every line and component clearly."
+      ]
+    },
+    {
+      "heading": "Step 3: Precision in Notation and Units",
+      "paragraphs": [
+        "Precision separates a passing grade from an outstanding one. Always use consistent units (SI preferred unless specified). Do not mix meters with centimeters or kilograms with grams without conversion.",
+        "Define your variables immediately upon introduction. If you introduce 'v_in' in the first line, define it as 'Input voltage' right next to it. Do not rely on the marker remembering what 'R1' stands for from a previous question.",
+        "Check your significant figures. In engineering, reporting an answer as 1234567 is often wrong unless the problem implies infinite precision. Report three significant figures unless the input data dictates otherwise."
+      ]
+    },
+    {
+      "heading": "Step 4: The Review and Refinement",
+      "paragraphs": [
+        "Once you have drafted your solution, review it against a checklist: Did I answer every part of the question? Did I show all steps for partial credit? Are my units correct?",
+        "Common pitfalls include skipping algebraic steps that are obvious but still count toward marks, or failing to state assumptions (e.g., 'Assuming ideal op-amp behavior'). Always state your assumptions explicitly.",
+        "Final Tip: Practice writing answers out loud. If you stumble over explaining a step, you likely haven't fully grasped it yet. This mental rehearsal helps solidify the structure before the exam clock starts ticking."
+      ]
+    }
+  ]
+}
