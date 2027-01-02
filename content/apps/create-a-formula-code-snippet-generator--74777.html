@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'">
+    <meta charset="UTF-8">
+    <title>Formula & Code Snippet Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .input-group {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .usage-hint {
+            margin-top: 16px;
+            padding: 10px;
+            background-color: #eef2ff;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .results-area {
+            display: none; /* Hidden by default */
+            margin-top: 24px;
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .result-tag {
+            font-size: 0.75rem;
+            background-color: #eef2ff;
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        pre {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+        }
+
+        .error-message {
+            color: #dc2626;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 15px; }
+            .input-group { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Formula & Code Generator</h1>
+            <p class="subtitle">Enter your subject and topic to generate LaTeX or Python snippets.</p>
+        </header>
+
+        <div class="input-group">
+            <label for="subjectInput">Subject (e.g., Physics, CS)</label>
+            <input type="text" id="subjectInput" placeholder="e.g., Quantum Mechanics">
+            
+            <label for="topicInput">Topic</label>
+            <input type="text" id="topicInput" placeholder="e.g., Schrödinger's Equation">
+
+            <button onclick="generateContent()">Generate</button>
+            <p class="error-message" id="errorMessage"></p>
+        </div>
+
+        <div class="usage-hint">
+            <strong>How to use:</strong> Copy the LaTeX code directly into Overleaf/Word, or copy the Python code into Jupyter notebooks.
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- Results will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        // Internal Knowledge Base for Engineering Formulas & Code
+        const db = {
+            physics: {
+                quantum: {
+                    name: "Schrödinger's Equation",
+                    latex: "\\hat{H} \\psi(x) = i\\hbar \\frac{\\partial}{\\partial t} \\psi(x)",
+                    python: """\nimport numpy as np
+
+# Define a simple 1D wave function psi(x)
+x = np.linspace(0, 10, 100)
+psi = np.exp(-x**2 / 2)
+
+# Calculate the Hamiltonian (Kinetic + Potential)
+H = -0.5 * (1/np.gradient(np.gradient(psi), x)) + V(x)\n"""
+                },
+                relativity: {
+                    name: "Einstein's Mass-Energy",
+                    latex: "E = mc^2",
+                    python: """\nm = 5.0 # kg
+c = 3.0e8 # m/s
+
+energy = m * c**2
+print(f"Energy: {energy:.2e} Joules")\n"""
+                }
+            },
+            math: {
+                calculus: {
+                    name: "Chain Rule",
+                    latex: "\\frac{d}{dx}[f(g(x))] = f'(g(x)) \\cdot g'(x)",
+                    python: """\ndef derivative(f, g, x):
+    # Simplified symbolic representation for Chain Rule
+    return (f_prime(g(x)) * g_prime(x))
+
+# Example usage
+def f(u): return u**2
+def g(x): return np.sin(x)
+\n"""
+                },
+                linear: {
+                    name: "Matrix Inverse",
+                    latex: "A^{-1} = \\frac{1}{\\det(A)} \\text{adj}(A)",
+                    python: """\nimport numpy as np
+
+# Create a 2x2 matrix A
+A = np.array([[4, 7], [2, 6]])
+
+# Calculate inverse using adjugate method
+inv_A = np.linalg.inv(A)
+print(np.round(inv_A, 2))\n"""
+                }
+            },
+            cs: {
+                algorithms: {
+                    name: "Binary Search Logic",
+                    latex: "\\text{Loop until } low > high \\quad \\text{mid} = \\lfloor \\frac{low + high}{2} \\rfloor",
+                    python: """\ndef binary_search(arr, target):
+    low, high = 0, len(arr) - 1
+    
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1\n"""
+                },
+                data: {
+                    name: "Linear Regression",
+                    latex: "\\hat{y} = \\beta_0 + \\beta_1 x",
+                    python: """\nimport numpy as np
+
+# Simple Linear Regression Model
+def linear_regression(X, y):
+    # X is (n_samples, 1), y is (n_samples,)
+    # Compute beta coefficients
+    beta = np.linalg.inv(X.T @ X) @ X.T @ y
+    return beta
+
+X = np.array([[1], [2], [3], [4]])
+y = np.array([2, 4, 5, 6])
+beta = linear_regression(X, y)\n"""
+                }
+            }
+        };
+
+        function generateContent() {
+            const subject = document.getElementById('subjectInput').value.trim().toLowerCase();
+            const topic = document.getElementById('topicInput').value.trim();
+            const resultsArea = document.getElementById('resultsArea');
+            const errorMsg = document.getElementById('errorMessage');
+            
+            // Validation
+            if (!subject || !topic) {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = "Please enter both Subject and Topic.";
+                resultsArea.style.display = 'none';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            resultsArea.innerHTML = ''; // Clear previous
+            
+            let foundSection = false;
+            
+            // Search Logic
+            for (const [cat, cats] of Object.entries(db)) {
+                if (subject.includes(cat)) {
+                    for (const [topicKey, data] of Object.entries(cats[cat])) {
+                        if (topic.toLowerCase().includes(topicKey) || topic.toLowerCase().includes(data.name.toLowerCase())) {
+                            renderResult(data);
+                            foundSection = true;
+                        }
+                    }
+                }
+            }
+
+            // Fallback generic message if nothing found
+            if (!foundSection) {
+                resultsArea.innerHTML = `
+                    <div class="result-card">
+                        <h3>Not Found</h3>
+                        <p>We couldn't find a specific formula for "${topic}" in our database.</p>
+                        <p style="margin-top:10px; font-size: 0.9rem;">Try searching for "Calculus", "Physics", or "CS" to see examples.</p>
+                    </div>`;
+            } else {
+                resultsArea.style.display = 'block';
+            }
+        }
+
+        function renderResult(data) {
+            const resultsArea = document.getElementById('resultsArea');
+            
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            
+            card.innerHTML = `
+                <div class="result-header">
+                    <span class="result-title">${data.name}</span>
+                    <span class="result-tag">${data.latex.includes('\\hat') || data.latex.includes('\\frac') ? 'Math' : 'Physics'}</span>
+                </div>
+                <pre>${escapeHtml(data.latex)}</pre>
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+                <h4 style="margin-bottom: 8px; color: var(--text-main);">Python Implementation</h4>
+                <pre>${escapeHtml(data.python)}</pre>
+            `;
+
+            resultsArea.appendChild(card);
+        }
+
+        // Security helper to prevent XSS in generated content
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;")
+                       .replace(/</g, "&lt;")
+                       .replace(/>/g, "&gt;")
+                       .replace(/"/g, "&quot;")
+                       .replace(/'/g, "&#039;");
+        }
+
+        // Handle Enter key for better UX
+        document.getElementById('subjectInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') generateContent();
+        });
+        document.getElementById('topicInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') generateContent();
+        });
+    </script>
+</body>
+</html>
